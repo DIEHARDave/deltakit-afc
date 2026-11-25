@@ -7,7 +7,9 @@ Claymore, QuattroBox, OpenAMS, ViViD and EMU.
 
 > **Status: experimental.** Checked offline for every unit type (upstream
 > Klipper in batch mode with the T1's config; see [Tests](#tests)). It hasn't run
-> with a real unit on a T1 yet. Reports are welcome in the issues.
+> with a real unit on a T1 yet. **Testers wanted:** if you have an AFC unit and a
+> T1, please try it and report in the issues, good or bad (unit type, what worked,
+> `FLSUN_AFC_STATUS` output, the AFC part of klippy.log).
 
 FLSUN_AFC installs AFC itself, unchanged, from the AFC Project's repository and
 uses AFC's own install functions for the unit config. On top of that it adds what
@@ -104,11 +106,10 @@ again when they are set to switch AFC on.
 
 With `TOOLHEAD_SENSOR=t1`, AFC loads until the filament reaches the T1's runout
 sensor, then moves it `tool_stn` mm further, with the extruder, to the nozzle.
-**Measure `tool_stn`** in `AFC/AFC_Hardware.cfg` (`[AFC_extruder extruder]`): the
-filament path from the sensor's switch point to the nozzle tip. The default of
-72 mm comes from AFC's template and is too short if the sensor sits before the
-PTFE tube. `tool_stn_unload` is how far to pull back on unload so the sensor
-clears. See afcproject.dev, "Toolhead", for the details, then run
+`tool_stn` in `AFC/AFC_Hardware.cfg` (`[AFC_extruder extruder]`) is the filament
+path from the sensor's switch point to the nozzle tip. The default, 72 mm, fits
+the T1; check it if loads stop short or ooze. `tool_stn_unload` is how far to
+pull back on unload so the sensor clears. See afcproject.dev, "Toolhead", for the details, then run
 `CALIBRATE_AFC` for the bowden length.
 
 `FLSUN_AFC_STATUS` in the console shows whether the relay hook is active and
