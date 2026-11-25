@@ -1,0 +1,148 @@
+# FLSUN_AFC
+
+Runs the full [AFC-Klipper-Add-On](https://github.com/AFCProject/AFC-Klipper-Add-On)
+(Armored Turtle / AFC Project) on the FLSun T1 and T1 Pro, so any filament
+changer AFC supports can feed the T1: BoxTurtle (4 or 8 lanes), NightOwl, HTLF,
+Claymore, QuattroBox, OpenAMS, ViViD and EMU.
+
+> **Status: experimental.** Checked offline for every unit type (upstream
+> Klipper in batch mode with the T1's config; see [Tests](#tests)). It hasn't run
+> with a real unit on a T1 yet. Reports are welcome in the issues.
+
+FLSUN_AFC installs AFC itself, unchanged, from the AFC Project's repository and
+uses AFC's own install functions for the unit config. On top of that it adds what
+the T1 needs:
+
+- **Hotend relay.** The T1's hotend heater is powered through a relay (PD6).
+  FLSUN_klipper switches it on in its M104/M109/SET_HEATER_TEMPERATURE macros,
+  but AFC replaces M104/M109 and sets temperatures directly, so the hotend
+  wouldn't heat during a lane change. `[flsun_afc]` switches the relay on for every
+  extruder target above 0.
+- **The T1's filament sensor as AFC's toolhead sensor.** AFC can use the T1's own
+  runout sensor (PE7) as `pin_tool_start`. The pin stays shared with FLSun's
+  `filament_sensor`, so macros and screens that read it keep working, but only AFC
+  reacts to a runout (infinite spool, lane change, pause).
+- **Upstream Klipper only.** AFC's include goes into `printer_upstream.cfg`, not
+  `printer.cfg`, because FLSun's own Klipper (Python 3.7, 2022) reads `printer.cfg`
+  too and can't load AFC. Switching back to stock Klipper keeps working.
+- **T1 defaults.** The T1 has no cutter, purge bucket, kick arm or brush: AFC
+  forms a tip on unload and the slicer's prime tower purges. AFC parks at the
+  front edge of the bed (0, -120) with a 5 mm z hop.
+- **Unit serial.** When the unit's board is plugged in by USB, install.sh fills in
+  its `/dev/serial/by-id/usb-Klipper_...` path. AFC is only switched on once every
+  unit board has a serial or CAN UUID and no option is left at one of AFC's
+  `<placeholder>` values (some templates, e.g. Claymore and QuattroBox, leave
+  pins for you to fill in), so the T1 keeps printing until the unit is ready.
+- AFC's Klipper modules are linked again before each Klipper start, so an AFC
+  update that adds a module needs no reinstall.
+
+## Requirements
+
+- [FLSUN_klipper](https://github.com/DIEHARDave/FLSUN_klipper): upstream Klipper
+  on the T1 (AFC needs Python 3.8+ and a current Klipper). Mainboard flashing isn't
+  needed.
+- [FLSUN_moonraker](https://github.com/DIEHARDave/FLSUN_moonraker) (needed by
+  FLSUN_klipper).
+- The unit's board, flashed with Klipper and connected to the T1's USB port (see
+  [Unit firmware](#unit-firmware)).
+
+## Install
+
+With [FLSUN_Updater](https://github.com/DIEHARDave/FLSUN_Updater): turn on
+**FLSUN_AFC** in the PLUGINS window.
+
+Or over SSH as `pi`:
+
+```sh
+git clone https://github.com/DIEHARDave/FLSUN_AFC.git ~/FLSUN_AFC
+~/FLSUN_AFC/install.sh
+```
+
+The first run writes `~/printer_data/config/flsun_afc_unit.conf` (a BoxTurtle with
+4 lanes) and sets up `~/printer_data/config/AFC` from it.
+
+### Another unit
+
+Edit `flsun_afc_unit.conf` (Mainsail/Fluidd config editor), then run:
+
+```sh
+~/FLSUN_AFC/install.sh --setup
+```
+
+The old AFC folder is kept as `AFC.backup-<date>`. The file lists every option;
+the main ones:
+
+| Setting | Values |
+| --- | --- |
+| `UNIT` | `BoxTurtle4`, `BoxTurtle8`, `NightOwl`, `HTLF`, `Claymore`, `QuattroBox`, `OpenAMS`, `ViViD`, `EMU` |
+| `BUFFER` | `TurtleNeck`, `TurtleNeckV2`, `FPS_PSF`, `None` |
+| `TOOLHEAD_SENSOR` | `t1` (the T1's runout sensor), `ramming` (no sensor, the buffer senses the extruder), or a pin |
+| `PARK`, `FORM_TIP`, `CUT`, `POOP`, `KICK`, `WIPE` | `True` / `False` |
+
+`~/FLSUN_AFC/install.sh --menu` runs AFC's own installer menus instead (over SSH;
+it installs `crudini` and `jq` first). FLSUN_AFC then moves AFC's include out of
+`printer.cfg`.
+
+Running `install.sh` again without an option keeps your AFC config: it only
+renews the links and includes and fills in a missing serial.
+
+## Unit firmware
+
+The unit's board runs Klipper firmware of the same Klipper as the T1's upstream
+Klipper. See its version with `git -C ~/klipper-upstream describe --tags` (on the
+T1) and build the firmware from that Klipper on a PC, following AFC's docs for
+your board (afcproject.dev). The T1 has no firmware toolchain.
+
+Plug the board into the T1's USB port and run `~/FLSUN_AFC/install.sh`. It fills
+in the serial when exactly one Klipper USB device is free and exactly one unit
+board has none. For CAN, or units with several boards (ViViD, EMU), set `serial:`
+or `canbus_uuid:` in the `[mcu ...]` sections under `AFC/` yourself. install.sh
+lists what is still missing, including options left at a `<placeholder>`. Run it
+again when they are set to switch AFC on.
+
+## Toolhead sensor
+
+With `TOOLHEAD_SENSOR=t1`, AFC loads until the filament reaches the T1's runout
+sensor, then moves it `tool_stn` mm further, with the extruder, to the nozzle.
+**Measure `tool_stn`** in `AFC/AFC_Hardware.cfg` (`[AFC_extruder extruder]`): the
+filament path from the sensor's switch point to the nozzle tip. The default of
+72 mm comes from AFC's template and is too short if the sensor sits before the
+PTFE tube. `tool_stn_unload` is how far to pull back on unload so the sensor
+clears. See afcproject.dev, "Toolhead", for the details, then run
+`CALIBRATE_AFC` for the bowden length.
+
+`FLSUN_AFC_STATUS` in the console shows whether the relay hook is active and
+whether AFC uses the T1 sensor.
+
+## Updates
+
+Moonraker's update manager gets two entries: `afc-software` (AFC itself, the
+entry AFC's own installer writes) and `flsun_afc`.
+
+## Uninstall
+
+```sh
+~/FLSUN_AFC/uninstall.sh              # AFC off; config and AFC clone kept
+~/FLSUN_AFC/uninstall.sh --remove-afc # also delete ~/AFC-Klipper-Add-On
+```
+
+`uninstall.sh` removes the includes, module links, systemd drop-in and update
+entries. The AFC config is kept (as `AFC.removed-<date>` with `--remove-afc`).
+
+## Tests
+
+`tests/check_t1_afc.sh` runs on any Linux PC (WSL works). For each unit type it
+does what install.sh does on top of FLSUN_klipper's `printer_upstream.cfg`, then
+runs upstream Klipper in batch mode against the T1 mainboard's dictionary and a
+unit board dictionary. It checks that the config loads, that the T1 sensor is
+shared (or not, with `ramming`), and that AFC's M104 switches the hotend relay
+on in the commands sent to the mainboard.
+
+```sh
+tests/check_t1_afc.sh ~/klipper-upstream ~/klippy-env-upstream/bin/python \
+    ../FLSUN_klipper ../AFC-Klipper-Add-On stm32h723.dict rp2040.dict
+```
+
+## License
+
+GPLv3, like AFC-Klipper-Add-On and Klipper.
