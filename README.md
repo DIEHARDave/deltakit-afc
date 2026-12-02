@@ -1,5 +1,7 @@
 # FLSUN_AFC
 
+> **Easiest install: use [FLSUN_Updater](https://github.com/DIEHARDave/FLSUN_Updater).** Install FLSUN_Updater once, then turn on `flsun_afc` in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. It needs `flsun_klipper` and `flsun_moonraker`: turn them on at the same time and FLSUN_Updater installs them in the right order. The manual steps under [Install](#install) still work.
+
 Runs the full [AFC-Klipper-Add-On](https://github.com/AFCProject/AFC-Klipper-Add-On)
 (Armored Turtle / AFC Project) on the FLSun T1 and T1 Pro, so any filament
 changer AFC supports can feed the T1: BoxTurtle (4 or 8 lanes), NightOwl, HTLF,
