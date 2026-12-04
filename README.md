@@ -5,9 +5,11 @@
   </picture>
 </p>
 
-# FLSUN_AFC
+# DeltaKit AFC (deltakit-afc)
 
-> **Easiest install: use [FLSUN_Updater](https://github.com/DIEHARDave/FLSUN_Updater).** Install FLSUN_Updater once, then turn on `flsun_afc` in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. It needs `flsun_klipper` and `flsun_moonraker`: turn them on at the same time and FLSUN_Updater installs them in the right order. The manual steps under [Install](#install) still work.
+*Formerly FLSUN_AFC. Part of DeltaKit, the plugin family for the FLSun T1 and T1 Pro. Folder, plugin and macro names on the printer are unchanged.*
+
+> **Easiest install: use [FLSUN_Updater](https://github.com/DIEHARDave/deltakit-updater).** Install FLSUN_Updater once, then turn on `flsun_afc` in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. It needs `flsun_klipper` and `flsun_moonraker`: turn them on at the same time and FLSUN_Updater installs them in the right order. The manual steps under [Install](#install) still work.
 
 Runs the full [AFC-Klipper-Add-On](https://github.com/AFCProject/AFC-Klipper-Add-On)
 (Armored Turtle / AFC Project) on the FLSun T1 and T1 Pro, so any filament
@@ -49,23 +51,23 @@ the T1 needs:
 
 ## Requirements
 
-- [FLSUN_klipper](https://github.com/DIEHARDave/FLSUN_klipper): upstream Klipper
+- [FLSUN_klipper](https://github.com/DIEHARDave/deltakit-klipper): upstream Klipper
   on the T1 (AFC needs Python 3.8+ and a current Klipper). Mainboard flashing isn't
   needed.
-- [FLSUN_moonraker](https://github.com/DIEHARDave/FLSUN_moonraker) (needed by
+- [FLSUN_moonraker](https://github.com/DIEHARDave/deltakit-moonraker) (needed by
   FLSUN_klipper).
 - The unit's board, flashed with Klipper and connected to the T1's USB port (see
   [Unit firmware](#unit-firmware)).
 
 ## Install
 
-With [FLSUN_Updater](https://github.com/DIEHARDave/FLSUN_Updater): turn on
+With [FLSUN_Updater](https://github.com/DIEHARDave/deltakit-updater): turn on
 **FLSUN_AFC** in the PLUGINS window.
 
 Or over SSH as `pi`:
 
 ```sh
-git clone https://github.com/DIEHARDave/FLSUN_AFC.git ~/FLSUN_AFC
+git clone https://github.com/DIEHARDave/deltakit-afc.git ~/FLSUN_AFC
 ~/FLSUN_AFC/install.sh
 ```
 
