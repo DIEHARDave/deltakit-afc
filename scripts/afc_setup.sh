@@ -20,7 +20,9 @@ SETTINGS="$4"
 die() { printf '\033[1;31mERROR:\033[0m %s\n' "$*" >&2; exit 1; }
 
 [ -f "${AFC_DIR}/include/install_functions.sh" ] \
-    || die "${AFC_DIR} is not an AFC-Klipper-Add-On checkout"
+    || die "${AFC_DIR} has no bash installer (include/install_functions.sh); AFC v1.3.0" \
+           "and later only have the Python one. Switch to the last release with it:" \
+           "git -C ${AFC_DIR} fetch --tags && git -C ${AFC_DIR} checkout v1.2.0"
 [ ! -e "${CONFIG}/AFC" ] || die "${CONFIG}/AFC already exists"
 
 # key=value lines; # starts a comment. Values are never run as code.

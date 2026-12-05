@@ -21,6 +21,9 @@ SETTINGS="${CONFIG_DIR}/flsun_afc_unit.conf"
 AFC_DIR="${HOME}/AFC-Klipper-Add-On"
 AFC_CFG_DIR="${CONFIG_DIR}/AFC"
 AFC_REPO="https://github.com/AFCProject/AFC-Klipper-Add-On.git"
+# AFC v1.3.0 replaced the bash installer that scripts/afc_setup.sh runs with an
+# interactive Python one, so new clones stay on the last release that has it.
+AFC_PIN="v1.2.0"
 KLIPPER="${HOME}/klipper-upstream"
 KLIPPY_ENV="${HOME}/klippy-env-upstream"
 DROPIN_DIR="/etc/systemd/system/klipper.service.d"
@@ -72,8 +75,8 @@ branch=$(sed -n 's/^[[:space:]]*AFC_BRANCH[[:space:]]*=[[:space:]]*\([A-Za-z0-9.
 # --- AFC-Klipper-Add-On -----------------------------------------------------------
 if [ ! -d "${AFC_DIR}/.git" ]; then
     [ ! -e "$AFC_DIR" ] || die "${AFC_DIR} exists but is not a git clone; move it away first"
-    msg "Cloning AFC-Klipper-Add-On (${branch:-main})"
-    git clone --branch "${branch:-main}" "$AFC_REPO" "$AFC_DIR"
+    msg "Cloning AFC-Klipper-Add-On (${branch:-$AFC_PIN})"
+    git -c advice.detachedHead=false clone --branch "${branch:-$AFC_PIN}" "$AFC_REPO" "$AFC_DIR"
 fi
 afc_commit=$(git -C "$AFC_DIR" log -1 --format='%h %cs' 2> /dev/null || echo unknown)
 msg "AFC-Klipper-Add-On ${afc_commit}"
@@ -149,11 +152,15 @@ fi
 
 # --- Moonraker ----------------------------------------------------------------------
 msg "Adding the Moonraker update manager entries"
-if ! grep -qs '^#\?\[update_manager afc-software\]' "${CONFIG_DIR}"/*.conf; then
+afc_ref="${branch:-$AFC_PIN}"
+if git -C "$AFC_DIR" show-ref --verify --quiet "refs/tags/${afc_ref}"; then
+    # Moonraker follows branches only; an update would move AFC to main.
+    msg "AFC is pinned to ${afc_ref}: no Moonraker update entry for it"
+elif ! grep -qs '^#\?\[update_manager afc-software\]' "${CONFIG_DIR}"/*.conf; then
     cp "$MOONRAKER_CONF" "${MOONRAKER_CONF}.flsun_afc.bak"
     # The entry AFC's own installer writes (include/constants.sh).
     printf '\n[update_manager afc-software]\ntype: git_repo\npath: ~/AFC-Klipper-Add-On\norigin: %s\nmanaged_services: klipper\nprimary_branch: %s\nis_system_service: False\ninfo_tags:\n    desc=AFC Klipper Add On\n' \
-        "$AFC_REPO" "${branch:-main}" >> "$MOONRAKER_CONF"
+        "$AFC_REPO" "$afc_ref" >> "$MOONRAKER_CONF"
 fi
 [ -f "${CONFIG_DIR}/flsun_afc.conf" ] || cp "${REPO_DIR}/config/flsun_afc.conf" "${CONFIG_DIR}/flsun_afc.conf"
 if ! grep -q '^\[include flsun_afc\.conf\]' "$MOONRAKER_CONF"; then

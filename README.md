@@ -128,8 +128,21 @@ whether AFC uses the T1 sensor.
 
 ## Updates
 
-Moonraker's update manager gets two entries: `afc-software` (AFC itself, the
-entry AFC's own installer writes) and `flsun_afc`.
+Moonraker's update manager gets an entry for `flsun_afc`.
+
+AFC itself is cloned at **v1.2.0**, the last release with the bash installer
+this plugin's setup runs (AFC v1.3.0 replaced it with an interactive Python
+installer). A tag can't be followed by Moonraker, so a pinned AFC gets no
+`afc-software` update entry; FLSUN_AFC moves the pin once it supports the new
+installer. To clone a branch instead, set `AFC_BRANCH` in
+`flsun_afc_unit.conf` before installing: a branch gets the `afc-software`
+entry, but `install.sh --setup` only works on a checkout that still has the
+bash installer.
+
+Already on AFC v1.3.0 or later? `install.sh --setup` stops there. Switch back
+with
+`git -C ~/AFC-Klipper-Add-On fetch --tags && git -C ~/AFC-Klipper-Add-On checkout v1.2.0`
+and remove `[update_manager afc-software]` from `moonraker.conf`.
 
 ## Uninstall
 
