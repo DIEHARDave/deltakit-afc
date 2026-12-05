@@ -1,7 +1,10 @@
 #!/bin/bash
-# Sets up AFC's config for one unit without AFC's menus, using AFC's own install
-# functions (include/*.sh), so every unit type AFC's installer knows works the
-# same way here. FLSUN_AFC's install.sh runs it; it can also be run by hand:
+# Sets up AFC's config for one unit without AFC's menus, using AFC's own
+# installer, so every unit type it knows works the same way here. AFC v1.3.0 and
+# later have a Python installer (installer/): scripts/afc_setup.py drives it, run
+# with $AFC_PYTHON (Python 3.8+, default python3). Older checkouts have the bash
+# one (include/*.sh), used below. FLSUN_AFC's install.sh runs this; it can also
+# be run by hand:
 #
 #   scripts/afc_setup.sh <AFC-Klipper-Add-On dir> <printer config dir> \
 #                        <klipper dir> <settings file>
@@ -19,10 +22,12 @@ SETTINGS="$4"
 
 die() { printf '\033[1;31mERROR:\033[0m %s\n' "$*" >&2; exit 1; }
 
+if [ -f "${AFC_DIR}/installer/install_flow/install.py" ]; then
+    exec "${AFC_PYTHON:-python3}" "$(dirname "${BASH_SOURCE[0]}")/afc_setup.py" \
+        "$AFC_DIR" "$CONFIG" "$KLIPPER" "$SETTINGS"
+fi
 [ -f "${AFC_DIR}/include/install_functions.sh" ] \
-    || die "${AFC_DIR} has no bash installer (include/install_functions.sh); AFC v1.3.0" \
-           "and later only have the Python one. Switch to the last release with it:" \
-           "git -C ${AFC_DIR} fetch --tags && git -C ${AFC_DIR} checkout v1.2.0"
+    || die "${AFC_DIR} has neither AFC's Python installer nor its bash one"
 [ ! -e "${CONFIG}/AFC" ] || die "${CONFIG}/AFC already exists"
 
 # key=value lines; # starts a comment. Values are never run as code.

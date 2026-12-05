@@ -49,7 +49,7 @@ run_unit() {
     # What install.sh does.
     sed "s/^UNIT=.*/UNIT=$unit/; s/^TOOLHEAD_SENSOR=.*/TOOLHEAD_SENSOR=$sensor/" \
         "$REPO/flsun_afc_unit.example.conf" > "$CFG/flsun_afc_unit.conf"
-    if ! HOME="$W/home" bash "$REPO/scripts/afc_setup.sh" "$W/home/AFC-Klipper-Add-On" "$CFG" \
+    if ! HOME="$W/home" AFC_PYTHON="$PY" bash "$REPO/scripts/afc_setup.sh" "$W/home/AFC-Klipper-Add-On" "$CFG" \
             "$W/home/klipper-upstream" "$CFG/flsun_afc_unit.conf" > "$W/setup.log" 2>&1; then
         echo "FAIL $1: afc_setup.sh"; tail -n 15 "$W/setup.log"; fail=1; return
     fi

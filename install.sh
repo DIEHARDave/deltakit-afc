@@ -21,9 +21,10 @@ SETTINGS="${CONFIG_DIR}/flsun_afc_unit.conf"
 AFC_DIR="${HOME}/AFC-Klipper-Add-On"
 AFC_CFG_DIR="${CONFIG_DIR}/AFC"
 AFC_REPO="https://github.com/AFCProject/AFC-Klipper-Add-On.git"
-# AFC v1.3.0 replaced the bash installer that scripts/afc_setup.sh runs with an
-# interactive Python one, so new clones stay on the last release that has it.
-AFC_PIN="v1.2.0"
+# Branch (or tag) of a new AFC clone; AFC_BRANCH in flsun_afc_unit.conf wins.
+# scripts/afc_setup.sh works with AFC's Python installer (v1.3.0 and later) and
+# its older bash one.
+AFC_PIN="main"
 KLIPPER="${HOME}/klipper-upstream"
 KLIPPY_ENV="${HOME}/klippy-env-upstream"
 DROPIN_DIR="/etc/systemd/system/klipper.service.d"
@@ -101,9 +102,12 @@ if [ "$mode" = menu ]; then
     fresh=1
 elif [ "$mode" = setup ] || [ ! -d "$AFC_CFG_DIR" ]; then
     [ ! -d "$AFC_CFG_DIR" ] || backup_afc
-    command -v envsubst > /dev/null || sudo apt-get install -y gettext-base
+    # Only AFC's old bash installer needs envsubst.
+    [ -d "${AFC_DIR}/installer" ] || command -v envsubst > /dev/null \
+        || sudo apt-get install -y gettext-base
     msg "Setting up the AFC config from ${SETTINGS}"
-    if ! bash "${REPO_DIR}/scripts/afc_setup.sh" "$AFC_DIR" "$CONFIG_DIR" "$KLIPPER" "$SETTINGS"; then
+    if ! AFC_PYTHON="${KLIPPY_ENV}/bin/python" \
+            bash "${REPO_DIR}/scripts/afc_setup.sh" "$AFC_DIR" "$CONFIG_DIR" "$KLIPPER" "$SETTINGS"; then
         rm -rf "$AFC_CFG_DIR"
         die "AFC setup failed; nothing was changed in ${AFC_CFG_DIR}"
     fi
