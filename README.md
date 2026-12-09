@@ -9,7 +9,7 @@
 
 *Formerly FLSUN_AFC. Part of DeltaKit, the plugin family for the FLSun T1 and T1 Pro. Folder, plugin and macro names on the printer are unchanged.*
 
-> **Easiest install: use [FLSUN_Updater](https://github.com/DIEHARDave/deltakit-updater).** Install FLSUN_Updater once, then turn on `flsun_afc` in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. It needs `flsun_klipper` and `flsun_moonraker`: turn them on at the same time and FLSUN_Updater installs them in the right order. The manual steps under [Install](#install) still work.
+> **Easiest install: use [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater).** Install DeltaKit Updater once, then turn on `flsun_afc` in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. It needs `flsun_klipper` and `flsun_moonraker`: turn them on at the same time and DeltaKit Updater installs them in the right order. The manual steps under [Install](#install) still work.
 
 Runs the full [AFC-Klipper-Add-On](https://github.com/AFCProject/AFC-Klipper-Add-On)
 (Armored Turtle / AFC Project) on the FLSun T1 and T1 Pro, so any filament
@@ -22,12 +22,12 @@ Claymore, QuattroBox, OpenAMS, ViViD and EMU.
 > T1, please try it and report in the issues, good or bad (unit type, what worked,
 > `FLSUN_AFC_STATUS` output, the AFC part of klippy.log).
 
-FLSUN_AFC installs AFC itself, unchanged, from the AFC Project's repository and
+DeltaKit AFC installs AFC itself, unchanged, from the AFC Project's repository and
 uses AFC's own install functions for the unit config. On top of that it adds what
 the T1 needs:
 
 - **Hotend relay.** The T1's hotend heater is powered through a relay (PD6).
-  FLSUN_klipper switches it on in its M104/M109/SET_HEATER_TEMPERATURE macros,
+  DeltaKit Klipper switches it on in its M104/M109/SET_HEATER_TEMPERATURE macros,
   but AFC replaces M104/M109 and sets temperatures directly, so the hotend
   wouldn't heat during a lane change. `[flsun_afc]` switches the relay on for every
   extruder target above 0.
@@ -51,18 +51,18 @@ the T1 needs:
 
 ## Requirements
 
-- [FLSUN_klipper](https://github.com/DIEHARDave/deltakit-klipper): upstream Klipper
+- [DeltaKit Klipper](https://github.com/DIEHARDave/deltakit-klipper): upstream Klipper
   on the T1 (AFC needs Python 3.8+ and a current Klipper). Mainboard flashing isn't
   needed.
-- [FLSUN_moonraker](https://github.com/DIEHARDave/deltakit-moonraker) (needed by
-  FLSUN_klipper).
+- [DeltaKit Moonraker](https://github.com/DIEHARDave/deltakit-moonraker) (needed by
+  DeltaKit Klipper).
 - The unit's board, flashed with Klipper and connected to the T1's USB port (see
   [Unit firmware](#unit-firmware)).
 
 ## Install
 
-With [FLSUN_Updater](https://github.com/DIEHARDave/deltakit-updater): turn on
-**FLSUN_AFC** in the PLUGINS window.
+With [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater): turn on
+**DeltaKit AFC** in the PLUGINS window.
 
 Or over SSH as `pi`:
 
@@ -93,7 +93,7 @@ the main ones:
 | `PARK`, `FORM_TIP`, `CUT`, `POOP`, `KICK`, `WIPE` | `True` / `False` |
 
 `~/FLSUN_AFC/install.sh --menu` runs AFC's own installer menus instead (over SSH;
-it installs `crudini` and `jq` first). FLSUN_AFC then moves AFC's include out of
+it installs `crudini` and `jq` first). DeltaKit AFC then moves AFC's include out of
 `printer.cfg`.
 
 Running `install.sh` again without an option keeps your AFC config: it only
@@ -137,7 +137,7 @@ To clone another branch or a tag, set `AFC_BRANCH` in `flsun_afc_unit.conf`
 before installing (a tag gets no `afc-software` entry: Moonraker only follows
 branches).
 
-If you installed while FLSUN_AFC pinned AFC to v1.2.0 (5 December 2026), your
+If you installed while DeltaKit AFC pinned AFC to v1.2.0 (5 December 2026), your
 AFC has no `afc-software` entry. To follow `main` again:
 `git -C ~/AFC-Klipper-Add-On checkout main && git -C ~/AFC-Klipper-Add-On pull`,
 then run `~/FLSUN_AFC/install.sh` (it adds the entry back).
@@ -155,7 +155,7 @@ entries. The AFC config is kept (as `AFC.removed-<date>` with `--remove-afc`).
 ## Tests
 
 `tests/check_t1_afc.sh` runs on any Linux PC (WSL works). For each unit type it
-does what install.sh does on top of FLSUN_klipper's `printer_upstream.cfg`, then
+does what install.sh does on top of DeltaKit Klipper's `printer_upstream.cfg`, then
 runs upstream Klipper in batch mode against the T1 mainboard's dictionary and a
 unit board dictionary. It checks that the config loads, that the T1 sensor is
 shared (or not, with `ramming`), and that AFC's M104 switches the hotend relay
