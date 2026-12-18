@@ -50,7 +50,7 @@ esac
 [ "$REPO_DIR" = "${HOME}/FLSUN_AFC" ] \
     || die "clone the repo to ${HOME}/FLSUN_AFC (it is at $REPO_DIR)"
 [ -d "${KLIPPER}/klippy/extras" ] && [ -f "$UPSTREAM_CFG" ] && [ -x "${KLIPPY_ENV}/bin/python" ] \
-    || die "AFC needs upstream Klipper: install FLSUN_klipper first (FLSUN_Updater, or ~/FLSUN_klipper/install.sh)"
+    || die "AFC needs upstream Klipper: install DeltaKit Klipper first (DeltaKit Updater, or ~/FLSUN_klipper/install.sh)"
 "${KLIPPY_ENV}/bin/python" -c 'import sys; sys.exit(sys.version_info < (3, 8))' \
     || die "AFC needs Python 3.8 or newer in ${KLIPPY_ENV}"
 [ -f "$MOONRAKER_CONF" ] || die "$MOONRAKER_CONF not found"
