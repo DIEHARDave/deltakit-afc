@@ -11,7 +11,7 @@
 
 > **Part of DeltaKit:** the whole family for FLSun printers is at [projects.die-hard.net/deltakit](https://projects.die-hard.net/deltakit).
 
-*Formerly FLSUN_AFC. Part of DeltaKit, the plugin family for the FLSun T1 and T1 Pro. Folder, plugin and macro names on the printer are unchanged.*
+*Formerly FLSUN_AFC. Part of DeltaKit, the plugin family for FLSun printers. Folder, plugin and macro names on the printer are unchanged.*
 
 > **Easiest install: use [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater).** Install DeltaKit Updater once, then turn on `flsun_afc` in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. It needs `flsun_klipper` and `flsun_moonraker`: turn them on at the same time and DeltaKit Updater installs them in the right order. The manual steps under [Install](#install) still work.
 
