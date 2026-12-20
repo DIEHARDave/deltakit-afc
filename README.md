@@ -150,7 +150,9 @@ then run `~/FLSUN_AFC/install.sh` (it adds the entry back).
 ```
 
 `uninstall.sh` removes the includes, module links, systemd drop-in and update
-entries. The AFC config is kept (as `AFC.removed-<date>` with `--remove-afc`).
+entries, and AFC's lane records (T0, T1, ...) from Moonraker's `lane_data`, so
+screens and slicers stop showing AFC's lanes. The AFC config is kept (as
+`AFC.removed-<date>` with `--remove-afc`).
 
 ## Tests
 

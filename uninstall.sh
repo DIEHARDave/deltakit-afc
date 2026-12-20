@@ -57,6 +57,10 @@ if [ "$remove_afc" = 1 ]; then
     [ ! -d "${CONFIG_DIR}/AFC" ] || mv "${CONFIG_DIR}/AFC" "${CONFIG_DIR}/AFC.removed-$(date +%Y%m%d-%H%M%S)"
 fi
 
+msg "Removing AFC's lane records from Moonraker"
+python3 "${REPO_DIR}/scripts/clear_afc_lane_data.py" http://127.0.0.1:7125 \
+    || echo "Could not remove them: delete the T<n> keys of Moonraker's lane_data by hand."
+
 msg "Restarting Moonraker and Klipper"
 sudo systemctl restart moonraker
 state=$(curl -s -m 5 "http://127.0.0.1:7125/printer/objects/query?print_stats=state" \
