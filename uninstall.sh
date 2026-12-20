@@ -50,9 +50,13 @@ sed -i '/^\[include flsun_afc\.conf\]/d' "$MOONRAKER_CONF"
 rm -f "${CONFIG_DIR}/flsun_afc.conf"
 if [ "$remove_afc" = 1 ]; then
     # Drops the [update_manager afc-software] section (up to the next section).
-    awk '/^\[update_manager afc-software\]/ { skip = 1; next }
-         /^\[/ { skip = 0 }
-         !skip' "$MOONRAKER_CONF" > "${MOONRAKER_CONF}.tmp" && mv "${MOONRAKER_CONF}.tmp" "$MOONRAKER_CONF"
+    # The DeltaKit Updater moves it from moonraker.conf to user.moonraker.conf.
+    for conf in "$MOONRAKER_CONF" "${CONFIG_DIR}/user.moonraker.conf"; do
+        grep -qs '^\[update_manager afc-software\]' "$conf" || continue
+        awk '/^\[update_manager afc-software\]/ { skip = 1; next }
+             /^\[/ { skip = 0 }
+             !skip' "$conf" > "${conf}.tmp" && mv "${conf}.tmp" "$conf"
+    done
     rm -rf "$AFC_DIR"
     [ ! -d "${CONFIG_DIR}/AFC" ] || mv "${CONFIG_DIR}/AFC" "${CONFIG_DIR}/AFC.removed-$(date +%Y%m%d-%H%M%S)"
 fi
