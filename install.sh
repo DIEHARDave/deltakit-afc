@@ -1,7 +1,7 @@
 #!/bin/bash
 # FLSUN_AFC installer: the AFC-Klipper-Add-On (BoxTurtle, NightOwl, HTLF,
 # Claymore, QuattroBox, OpenAMS, ViViD, EMU) on the FLSun T1 / T1 Pro.
-# Needs upstream Klipper from FLSUN_klipper. Run as the pi user from the cloned
+# Needs upstream Klipper from DeltaKit Klipper. Run as the pi user from the cloned
 # repo; safe to re-run (it keeps your AFC config).
 #
 #   ~/FLSUN_AFC/install.sh           install, or update the links and includes
@@ -50,12 +50,12 @@ esac
 [ "$REPO_DIR" = "${HOME}/FLSUN_AFC" ] \
     || die "clone the repo to ${HOME}/FLSUN_AFC (it is at $REPO_DIR)"
 [ -d "${KLIPPER}/klippy/extras" ] && [ -f "$UPSTREAM_CFG" ] && [ -x "${KLIPPY_ENV}/bin/python" ] \
-    || die "AFC needs upstream Klipper: install DeltaKit Klipper first (DeltaKit Updater, or ~/FLSUN_klipper/install.sh)"
+    || die "AFC needs upstream Klipper: install DeltaKit Klipper first (DeltaKit Updater, or ~/deltakit-klipper/install.sh)"
 "${KLIPPY_ENV}/bin/python" -c 'import sys; sys.exit(sys.version_info < (3, 8))' \
     || die "AFC needs Python 3.8 or newer in ${KLIPPY_ENV}"
 [ -f "$MOONRAKER_CONF" ] || die "$MOONRAKER_CONF not found"
 if [ ! -f "${DROPIN_DIR}/flsun_klipper_upstream.conf" ]; then
-    warn "Klipper isn't switched to upstream Klipper; AFC loads only once it is (sudo bash ~/FLSUN_klipper/scripts/switch_klipper.sh upstream)."
+    warn "Klipper isn't switched to upstream Klipper; AFC loads only once it is (sudo bash ~/deltakit-klipper/scripts/switch_klipper.sh upstream)."
 fi
 
 printing() {
@@ -156,17 +156,17 @@ fi
 
 # --- Moonraker ----------------------------------------------------------------------
 msg "Adding the Moonraker update manager entries"
+[ -f "${CONFIG_DIR}/flsun_afc.conf" ] || cp "${REPO_DIR}/config/flsun_afc.conf" "${CONFIG_DIR}/flsun_afc.conf"
 afc_ref="${branch:-$AFC_PIN}"
 if git -C "$AFC_DIR" show-ref --verify --quiet "refs/tags/${afc_ref}"; then
     # Moonraker follows branches only; an update would move AFC to main.
     msg "AFC is pinned to ${afc_ref}: no Moonraker update entry for it"
 elif ! grep -qs '^#\?\[update_manager afc-software\]' "${CONFIG_DIR}"/*.conf; then
-    cp "$MOONRAKER_CONF" "${MOONRAKER_CONF}.flsun_afc.bak"
-    # The entry AFC's own installer writes (include/constants.sh).
+    # The entry AFC's own installer writes (include/constants.sh), in our own
+    # file so that moonraker.conf stays as it is.
     printf '\n[update_manager afc-software]\ntype: git_repo\npath: ~/AFC-Klipper-Add-On\norigin: %s\nmanaged_services: klipper\nprimary_branch: %s\nis_system_service: False\ninfo_tags:\n    desc=AFC Klipper Add On\n' \
-        "$AFC_REPO" "$afc_ref" >> "$MOONRAKER_CONF"
+        "$AFC_REPO" "$afc_ref" >> "${CONFIG_DIR}/flsun_afc.conf"
 fi
-[ -f "${CONFIG_DIR}/flsun_afc.conf" ] || cp "${REPO_DIR}/config/flsun_afc.conf" "${CONFIG_DIR}/flsun_afc.conf"
 if ! grep -q '^\[include flsun_afc\.conf\]' "$MOONRAKER_CONF"; then
     [ -f "${MOONRAKER_CONF}.flsun_afc.bak" ] || cp "$MOONRAKER_CONF" "${MOONRAKER_CONF}.flsun_afc.bak"
     printf '\n[include flsun_afc.conf]\n' >> "$MOONRAKER_CONF"
