@@ -11,6 +11,7 @@
 #   [filament_switch_sensor filament_sensor], which macros and screens still
 #   read, and that sensor's own runout handling is switched off so only AFC
 #   reacts to a runout.
+# - Loading a lane while the print is paused: see _restore_pos.
 #
 # Copyright (C) 2026 DIEHARDave
 # This file may be distributed under the terms of the GNU GPLv3 license.
@@ -54,6 +55,27 @@ class FlsunAFC:
         if self.hotend_relay:
             self._hook_relay()
         self._share_sensor()
+        self._hook_restore_pos()
+
+    # --- Loading while paused -------------------------------------------------
+
+    def _hook_restore_pos(self):
+        self.afc = self.printer.lookup_object("AFC", None)
+        if self.afc is not None:
+            self.afc_restore_pos = self.afc.restore_pos
+            self.afc.restore_pos = self._restore_pos
+
+    def _restore_pos(self, move_z_first=True):
+        # AFC goes back to the print after every tool change, also after one
+        # made while the print is paused. The nozzle would wait on the part,
+        # and RESUME would have no position left: too high and in M82, so
+        # almost without filament. Keep the position for RESUME, which AFC
+        # restores once the print is no longer paused.
+        if self.afc.function.is_paused():
+            if self.afc.current_state != "Error":
+                self.afc.current_state = type(self.afc.current_state).IDLE
+            return
+        self.afc_restore_pos(move_z_first)
 
     # --- Hotend relay ---------------------------------------------------------
 

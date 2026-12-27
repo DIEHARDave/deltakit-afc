@@ -39,6 +39,10 @@ the T1 needs:
   runout sensor (PE7) as `pin_tool_start`. The pin stays shared with FLSun's
   `filament_sensor`, so macros and screens that read it keep working, but only AFC
   reacts to a runout (infinite spool, lane change, pause).
+- **Loading while paused.** When you load a lane while the print is paused, the
+  head stays parked and AFC keeps the saved position for `RESUME`. Without this,
+  AFC goes back to the print after the load: the hot nozzle waits on the part,
+  and `RESUME` prints on too high and almost without filament.
 - **Upstream Klipper only.** AFC's include goes into `printer_upstream.cfg`, not
   `printer.cfg`, because FLSun's own Klipper (Python 3.7, 2022) reads `printer.cfg`
   too and can't load AFC. Switching back to stock Klipper keeps working.
@@ -57,7 +61,8 @@ the T1 needs:
 
 - [DeltaKit Klipper](https://github.com/DIEHARDave/deltakit-klipper): upstream Klipper
   on the T1 (AFC needs Python 3.8+ and a current Klipper). Mainboard flashing isn't
-  needed.
+  needed. Use a version newer than v0.7.0: up to v0.7.0, a print paused from the
+  screen or by a runout doesn't park and can't be resumed once AFC is on.
 - [DeltaKit Moonraker](https://github.com/DIEHARDave/deltakit-moonraker) (needed by
   DeltaKit Klipper).
 - The unit's board, flashed with Klipper and connected to the T1's USB port (see
@@ -170,6 +175,17 @@ on in the commands sent to the mainboard.
 ```sh
 tests/check_t1_afc.sh ~/klipper-upstream ~/klippy-env-upstream/bin/python \
     ../FLSUN_klipper ../AFC-Klipper-Add-On stm32h723.dict rp2040.dict
+```
+
+`tests/pause_load_test.py` prints a small file on the same setup with a 4-lane
+BoxTurtle, whose filament `tests/t1_sim.py` stands in for. It pauses (from the
+screen, in the file, by a runout), loads a lane, resumes, and checks every move:
+the head stays up during the load, and the print goes on at the right height with
+filament. It also covers infinite spool and a cancel after such a load.
+
+```sh
+tests/pause_load_test.py ~/klipper-upstream ~/klippy-env-upstream/bin/python \
+    ../FLSUN_klipper ../AFC-Klipper-Add-On stm32h723.dict
 ```
 
 ## License
