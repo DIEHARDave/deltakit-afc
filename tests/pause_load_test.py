@@ -9,6 +9,7 @@ flsun_afc.py. t1_sim.py stands in for the filament and records every move.
   tests/pause_load_test.py <upstream klipper> <python with Klipper's packages>
       <deltakit-klipper checkout> <AFC-Klipper-Add-On checkout> <stm32 dict>
 """
+import glob
 import http.server
 import json
 import os
@@ -105,6 +106,15 @@ class Printer:
         run("bash", REPO + "/scripts/afc_setup.sh", home + "/AFC-Klipper-Add-On", cfg, kl,
             cfg + "/flsun_afc_unit.conf")
         run("python3", REPO + "/scripts/t1_defaults.py", "macro-vars", cfg + "/AFC")
+        # Klipper's environment as on the T1, with py's packages (link_afc.sh adds to it)
+        kenv = home + "/klippy-env-upstream"
+        run(py, "-m", "venv", "--without-pip", kenv)
+        packages = subprocess.check_output(
+            [py, "-c", "import site; print('\\n'.join(site.getsitepackages()))"], text=True)
+        for site in glob.glob(kenv + "/lib/python3*/site-packages"):
+            with open(site + "/test_packages.pth", "w") as f:
+                f.write(packages)
+        py = kenv + "/bin/python"
         run("bash", REPO + "/scripts/link_afc.sh", home)
         os.symlink(REPO + "/config/flsun_afc.cfg", cfg + "/flsun_afc.cfg")
         os.symlink(TESTS + "/t1_sim.py", kl + "/klippy/extras/t1_sim.py")

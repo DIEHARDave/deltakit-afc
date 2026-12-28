@@ -34,6 +34,12 @@ run_unit() {
     cp -r "$KLIPPER_SRC" "$W/home/klipper-upstream" 2> /dev/null
     rm -rf "$W/home/klipper-upstream/out"
     ln -s "$AFC" "$W/home/AFC-Klipper-Add-On"
+    # Klipper's environment as on the T1, with $PY's packages (link_afc.sh adds to it).
+    local KPY="$W/home/klippy-env-upstream/bin/python" site
+    "$PY" -m venv --without-pip "$W/home/klippy-env-upstream"
+    for site in "$W"/home/klippy-env-upstream/lib/python3*/site-packages; do
+        "$PY" -c 'import site; print("\n".join(site.getsitepackages()))' > "$site/test_packages.pth"
+    done
 
     # FLSUN_klipper's printer_upstream.cfg (as its test/check_config.sh does).
     export FLSUN_KLIPPER_MCU_VERSION_FILE="$W/mcu_version"
@@ -104,7 +110,7 @@ for _, name, _ in t1_defaults.unit_mcus(sys.argv[1]):
 EOF
 )
     # AFC leaves a thread running after klippy exits in batch mode.
-    ( cd "$W" && timeout 120 "$PY" "$W/home/klipper-upstream/klippy/klippy.py" "$CFG/printer_upstream.cfg" \
+    ( cd "$W" && timeout 120 "$KPY" "$W/home/klipper-upstream/klippy/klippy.py" "$CFG/printer_upstream.cfg" \
         -i "$TESTS/commands.gcode" -o "$W/out.serial" -v "${dicts[@]}" -l "$W/klippy.log" ) > /dev/null 2>&1
     local rc=$?
     [ $rc -eq 124 ] && grep -q "^Exiting (print time" "$W/klippy.log" && rc=0

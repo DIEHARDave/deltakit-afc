@@ -17,6 +17,7 @@ UPSTREAM_CFG="${CONFIG_DIR}/printer_upstream.cfg"
 MOONRAKER_CONF="${CONFIG_DIR}/moonraker.conf"
 AFC_DIR="${HOME}/AFC-Klipper-Add-On"
 EXTRAS="${HOME}/klipper-upstream/klippy/extras"
+KLIPPY_ENV="${HOME}/klippy-env-upstream"
 T1="${REPO_DIR}/scripts/t1_defaults.py"
 
 msg() { printf '\033[1;32m==>\033[0m %s\n' "$*"; }
@@ -43,6 +44,13 @@ for l in "${EXTRAS}"/*.py; do
             [ -f "$exclude" ] && sed -i "\|^klippy/extras/$(basename "$l")\$|d" "$exclude"
             ;;
     esac
+done
+rm -f "${KLIPPY_ENV}"/lib/python3*/site-packages/flsun_afc_lib.pth
+# AFC's own installer (install.sh --menu) installs its library with pip
+for d in "${KLIPPY_ENV}"/lib/python3*/site-packages/afc_lib-*.dist-info; do
+    [ -d "$d" ] || continue
+    "${KLIPPY_ENV}/bin/python" -m pip uninstall --disable-pip-version-check -q -y afc_lib \
+        || echo "Could not remove afc_lib from ${KLIPPY_ENV}; it does no harm there."
 done
 
 msg "Removing the Moonraker settings"

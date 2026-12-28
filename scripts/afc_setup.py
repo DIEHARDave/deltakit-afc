@@ -40,6 +40,7 @@ if (CONFIG / "AFC").exists():
 
 sys.path.insert(0, str(AFC_DIR))
 # AFC's own installer package, from the checkout above.
+from installer.install_flow import install as afc_install  # noqa: E402
 from installer.install_flow.install import InstallOptions, install_afc  # noqa: E402
 from installer.platform_core import fsops  # noqa: E402
 from installer.platform_core.console import Console, Prompter  # noqa: E402
@@ -204,6 +205,11 @@ class NoTerminal(Prompter):
             return None
         return ""
 
+
+# Newer AFC would now run "pip install -e lib" in ~/klippy-env, FLSun's own Klipper
+# environment. scripts/link_afc.sh makes afc_lib known to upstream Klipper's.
+if hasattr(afc_install, "install_afc_lib"):
+    afc_install.install_afc_lib = lambda *args, **kwargs: None
 
 ctx = Context.create(
     afc_path=AFC_DIR,

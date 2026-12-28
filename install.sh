@@ -129,6 +129,10 @@ fi
 # --- Klipper modules ----------------------------------------------------------------
 msg "Linking AFC's modules into upstream Klipper"
 bash "${REPO_DIR}/scripts/link_afc.sh" "$HOME"
+if [ -f "${AFC_DIR}/lib/src/afc_lib/__init__.py" ]; then
+    "${KLIPPY_ENV}/bin/python" -c 'import afc_lib' \
+        || die "Klipper's Python (${KLIPPY_ENV}) can't load AFC's library ${AFC_DIR}/lib"
+fi
 sed "s|/home/pi|${HOME}|g" "${REPO_DIR}/system/flsun_afc.conf" > /tmp/flsun_afc.conf.$$
 if ! cmp -s /tmp/flsun_afc.conf.$$ "${DROPIN_DIR}/flsun_afc.conf"; then
     sudo mkdir -p "$DROPIN_DIR"

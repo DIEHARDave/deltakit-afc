@@ -151,6 +151,12 @@ AFC has no `afc-software` entry. To follow `main` again:
 `git -C ~/AFC-Klipper-Add-On checkout main && git -C ~/AFC-Klipper-Add-On pull`,
 then run `~/FLSUN_AFC/install.sh` (it adds the entry back).
 
+Newer AFC versions keep part of their code in a Python package, `afc_lib`, and
+Klipper doesn't start when it can't find it. `scripts/link_afc.sh` runs before
+every Klipper start and makes it known to Klipper's Python environment, so an AFC
+update from Moonraker needs nothing else. Update `flsun_afc` before
+`afc-software`: DeltaKit AFC versions before this change don't know `afc_lib`.
+
 ## Uninstall
 
 ```sh
@@ -158,10 +164,11 @@ then run `~/FLSUN_AFC/install.sh` (it adds the entry back).
 ~/FLSUN_AFC/uninstall.sh --remove-afc # also delete ~/AFC-Klipper-Add-On
 ```
 
-`uninstall.sh` removes the includes, module links, systemd drop-in and update
-entries, and AFC's lane records (T0, T1, ...) from Moonraker's `lane_data`, so
-screens and slicers stop showing AFC's lanes. The AFC config is kept (as
-`AFC.removed-<date>` with `--remove-afc`).
+`uninstall.sh` removes the includes, module links, `afc_lib` from Klipper's
+Python environment, the systemd drop-in and update entries, and AFC's lane
+records (T0, T1, ...) from Moonraker's `lane_data`, so screens and slicers stop
+showing AFC's lanes. The AFC config is kept (as `AFC.removed-<date>` with
+`--remove-afc`).
 
 ## Tests
 
@@ -186,6 +193,14 @@ filament. It also covers infinite spool and a cancel after such a load.
 ```sh
 tests/pause_load_test.py ~/klipper-upstream ~/klippy-env-upstream/bin/python \
     ../FLSUN_klipper ../AFC-Klipper-Add-On stm32h723.dict
+```
+
+`tests/afc_lib_test.sh` installs, updates and uninstalls DeltaKit AFC in a
+temporary home folder, with an AFC commit from before `afc_lib` and one with it,
+and checks that Klipper's Python finds it at each step.
+
+```sh
+tests/afc_lib_test.sh ~/klipper-upstream ../AFC-Klipper-Add-On <old commit> <new commit>
 ```
 
 ## License
