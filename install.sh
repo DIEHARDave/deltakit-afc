@@ -1,6 +1,6 @@
 #!/bin/bash
 # FLSUN_AFC installer: the AFC-Klipper-Add-On (BoxTurtle, NightOwl, HTLF,
-# Claymore, QuattroBox, OpenAMS, ViViD, EMU) on the FLSun T1 / T1 Pro.
+# Claymore, QuattroBox, OpenAMS, ViViD, EMU) on the FLSun T1, S1 and V400.
 # Needs upstream Klipper from DeltaKit Klipper. Run as the pi user from the cloned
 # repo; safe to re-run (it keeps your AFC config).
 #

@@ -16,14 +16,14 @@
 > **Easiest install: use [DeltaKit Updater](https://github.com/DIEHARDave/deltakit-updater).** Install DeltaKit Updater once, then turn on `flsun_afc` in its **PLUGINS** window (a button in Mainsail's and Fluidd's Macros panel). It installs this plugin, keeps it updated and can remove it again. It needs `flsun_klipper` and `flsun_moonraker`: turn them on at the same time and DeltaKit Updater installs them in the right order. The manual steps under [Install](#install) still work.
 
 Runs the full [AFC-Klipper-Add-On](https://github.com/AFCProject/AFC-Klipper-Add-On)
-(Armored Turtle / AFC Project) on the FLSun T1 and T1 Pro, so any filament
-changer AFC supports can feed the T1: BoxTurtle (4 or 8 lanes), NightOwl, HTLF,
+(Armored Turtle / AFC Project) on the FLSun T1, S1 and V400 (T1 Pro and S1 Pro too), so any
+filament changer AFC supports can feed them: BoxTurtle (4 or 8 lanes), NightOwl, HTLF,
 Claymore, QuattroBox, OpenAMS, ViViD and EMU.
 
 > **Status: experimental.** Checked offline for every unit type (upstream
 > Klipper in batch mode with the T1's config; see [Tests](#tests)). It hasn't run
-> with a real unit on a T1 yet. **Testers wanted:** if you have an AFC unit and a
-> T1, please try it and report in the issues, good or bad (unit type, what worked,
+> with a real unit on any of them yet. **Testers wanted:** if you have an AFC unit
+> and a T1, S1 or V400, please try it and report in the issues, good or bad (unit type, what worked,
 > `FLSUN_AFC_STATUS` output, the AFC part of klippy.log).
 
 DeltaKit AFC installs AFC itself, unchanged, from the AFC Project's repository and
